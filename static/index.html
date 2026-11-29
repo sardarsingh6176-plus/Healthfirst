@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Healthfirst — Voice-First Multilingual Clinical Triage for Bharat</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- STICKY HEADER -->
+  <header class="top-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20M2 12h20" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-name">Healthfirst</span>
+            <span class="badge-pill badge-blue">Voice-First Bharat</span>
+          </div>
+          <p class="brand-subtitle">Multilingual Clinical Triage &amp; Doctor Handoff Assistant</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div id="engine-health-pill" class="status-pill status-pill-green" aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="engine-health-text">Offline Clinical Engine Active</span>
+        </div>
+
+        <label class="ai-toggle-wrapper" for="optional-ai-toggle">
+          <input type="checkbox" id="optional-ai-toggle" />
+          <span class="toggle-slider" aria-hidden="true"></span>
+          <span class="toggle-label">Optional AI Phrasing</span>
+        </label>
+      </div>
+    </div>
+
+    <div id="optional-key-banner" class="key-status-bar hidden" role="status" aria-live="polite">
+      <div class="container key-status-inner">
+        <span class="key-dot"></span>
+        <span id="optional-key-banner-text">Key not set — running in built-in offline clinical mode</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="container main-content">
+    <!-- HERO VOICE CAPTURE CARD -->
+    <section class="card voice-hero-card" aria-labelledby="voice-heading">
+      <div class="hero-top">
+        <h1 id="voice-heading" class="hero-title">Speak Your Symptoms. Get Safe Triage in Seconds.</h1>
+        <p class="hero-desc">No long forms. Speak naturally in English, Hindi, Telugu, Tamil, Bengali, Marathi, or Kannada.</p>
+      </div>
+
+      <!-- 7 INDIAN LANGUAGE PILLS -->
+      <div id="language-pills" class="language-pills" role="radiogroup" aria-label="Select spoken language">
+        <button type="button" class="lang-pill active" data-lang="en-IN" aria-pressed="true">English</button>
+        <button type="button" class="lang-pill" data-lang="hi-IN" aria-pressed="false">हिन्दी (Hindi)</button>
+        <button type="button" class="lang-pill" data-lang="te-IN" aria-pressed="false">తెలుగు (Telugu)</button>
+        <button type="button" class="lang-pill" data-lang="ta-IN" aria-pressed="false">தமிழ் (Tamil)</button>
+        <button type="button" class="lang-pill" data-lang="bn-IN" aria-pressed="false">বাংলা (Bengali)</button>
+        <button type="button" class="lang-pill" data-lang="mr-IN" aria-pressed="false">मराठी (Marathi)</button>
+        <button type="button" class="lang-pill" data-lang="kn-IN" aria-pressed="false">ಕನ್ನಡ (Kannada)</button>
+      </div>
+
+      <!-- GIANT MIC STAGE -->
+      <div class="mic-stage">
+        <div class="mic-button-wrap">
+          <div id="mic-pulse-ring" class="mic-pulse-ring" aria-hidden="true"></div>
+          <button
+            type="button"
+            id="mic-button"
+            class="mic-button state-idle"
+            aria-label="Tap to speak your symptoms"
+          >
+            <svg id="mic-icon" viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" x2="12" y1="19" y2="22"/>
+            </svg>
+          </button>
+        </div>
+
+        <p id="mic-status-label" class="mic-status-label" aria-live="polite">
+          Tap &amp; speak your symptoms in English, Hindi, Telugu, Tamil, Bengali, Marathi, or Kannada
+        </p>
+
+        <!-- LIVE EQUALIZER WAVEFORM -->
+        <div id="waveform" class="waveform hidden" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <!-- ERROR FALLBACK BANNER (SHOWN ONLY IF MIC UNAVAILABLE / DENIED) -->
+      <div id="fallback-banner" class="fallback-banner hidden" role="alert">
+        <strong>Microphone unavailable in this browser</strong> — use a 1-Click Sample Voice Scenario below or type your symptoms to run the exact same clinical pipeline.
+      </div>
+
+      <!-- LIVE TRANSCRIPT / EDITABLE INPUT BOX -->
+      <div class="transcript-box">
+        <div class="transcript-header">
+          <label for="transcript-input" class="transcript-label">Live Voice Transcript</label>
+          <span id="state-badge" class="state-badge">STATE: IDLE</span>
+        </div>
+        <textarea
+          id="transcript-input"
+          rows="3"
+          placeholder='Example: "Mujhe do din se tez bukhar hai aur seene mein dard ho raha hai"'
+          aria-live="polite"
+        ></textarea>
+        <div class="transcript-actions">
+          <button type="button" id="analyze-btn" class="btn btn-primary">
+            Analyze Symptoms Now
+          </button>
+          <button type="button" id="clear-btn" class="btn btn-secondary">
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 ONE-CLICK SAMPLE VOICE SCENARIOS -->
+      <div class="samples-section">
+        <div class="samples-header">
+          <span class="samples-title">1-Click Sample Voice Scenarios (No Mic Required for Testing)</span>
+        </div>
+        <div id="samples-grid" class="samples-grid"></div>
+      </div>
+    </section>
+
+    <!-- PROCESSING SKELETON -->
+    <section id="processing-panel" class="card processing-panel hidden" aria-live="polite">
+      <div class="spinner"></div>
+      <div>
+        <p class="processing-title">Running local clinical red-flag &amp; triage analysis...</p>
+        <p class="processing-sub">Checking multilingual symptom lexicon, duration, risk group, and emergency overrides.</p>
+      </div>
+    </section>
+
+    <!-- RESULTS BENTO GRID -->
+    <section id="results-section" class="results-section hidden" aria-live="polite">
+      <!-- FULL-WIDTH URGENCY HERO BANNER -->
+      <div id="urgency-banner" class="urgency-banner urgency-red">
+        <div class="urgency-main">
+          <div class="urgency-meta-row">
+            <span id="urgency-tier-pill" class="urgency-pill">IMMEDIATE_EMERGENCY</span>
+            <span id="triage-id-label" class="meta-mono">HF-2026-0000</span>
+            <span id="latency-label" class="meta-mono">0.0 ms</span>
+            <span id="result-engine-badge" class="meta-mono">BUILT_IN_CLINICAL_ENGINE</span>
+          </div>
+          <h2 id="urgency-heading" class="urgency-heading">Immediate Emergency — Call 108 / Visit ER Now</h2>
+          <p id="patient-summary" class="urgency-summary"></p>
+          <p id="result-optional-status" class="optional-status-note"></p>
+        </div>
+
+        <div class="urgency-actions">
+          <button type="button" id="read-aloud-btn" class="btn btn-light" aria-label="Listen to triage guidance aloud">
+            Listen (Read Aloud)
+          </button>
+          <button type="button" id="new-check-btn" class="btn btn-outline-dark">
+            New Voice Check
+          </button>
+        </div>
+      </div>
+
+      <!-- 2-COLUMN BENTO GRID -->
+      <div class="results-grid">
+        <!-- LEFT COLUMN: NEXT STEPS + SAFE HOME CARE + STRICT WHAT NOT TO DO -->
+        <div class="results-col">
+          <article class="card info-card">
+            <h3 class="section-heading">Plain-Language Next Steps</h3>
+            <ul id="next-steps-list" class="clean-list"></ul>
+          </article>
+
+          <article class="card info-card">
+            <h3 class="section-heading">Safe Indian Home-Care Guidance</h3>
+            <ul id="home-care-list" class="clean-list"></ul>
+          </article>
+
+          <article class="card danger-card">
+            <h3 class="section-heading danger-heading">Strict "What NOT to Do" Safety Warnings</h3>
+            <ul id="what-not-list" class="clean-list danger-list"></ul>
+          </article>
+
+          <article class="card helpline-card">
+            <h3 class="section-heading">India Emergency &amp; Telemedicine Helplines</h3>
+            <div class="helpline-grid">
+              <div class="helpline-item">
+                <span class="helpline-label">Ambulance</span>
+                <strong id="helpline-ambulance" class="helpline-value">108</strong>
+              </div>
+              <div class="helpline-item">
+                <span class="helpline-label">National Emergency</span>
+                <strong id="helpline-national" class="helpline-value">112</strong>
+              </div>
+              <div class="helpline-item">
+                <span class="helpline-label">Free Govt Telemedicine</span>
+                <strong id="helpline-tele" class="helpline-value">eSanjeevani</strong>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- RIGHT COLUMN: STRUCTURED DOCTOR HANDOFF SUMMARY CARD -->
+        <div class="results-col">
+          <article class="card handoff-card">
+            <div class="handoff-header">
+              <div>
+                <span class="badge-pill badge-teal">Clinic / PHC / eSanjeevani Ready</span>
+                <h3 class="handoff-title">Doctor Handoff Summary Card</h3>
+              </div>
+              <div class="handoff-buttons">
+                <button type="button" id="copy-handoff-btn" class="btn btn-small btn-secondary">
+                  Copy Summary
+                </button>
+                <button type="button" id="download-slip-btn" class="btn btn-small btn-primary">
+                  Download Clinic Slip
+                </button>
+              </div>
+            </div>
+
+            <div class="handoff-body">
+              <div class="handoff-field">
+                <span class="field-label">Chief Complaint</span>
+                <p id="handoff-complaint" class="field-value field-strong"></p>
+              </div>
+
+              <div class="handoff-two-col">
+                <div class="handoff-field">
+                  <span class="field-label">Duration</span>
+                  <p id="handoff-duration" class="field-value"></p>
+                </div>
+                <div class="handoff-field">
+                  <span class="field-label">Severity</span>
+                  <p id="handoff-severity" class="field-value"></p>
+                </div>
+                <div class="handoff-field">
+                  <span class="field-label">Patient Risk Group</span>
+                  <p id="handoff-risk" class="field-value"></p>
+                </div>
+                <div class="handoff-field">
+                  <span class="field-label">Language Spoken</span>
+                  <p id="handoff-lang" class="field-value"></p>
+                </div>
+              </div>
+
+              <div class="handoff-field">
+                <span class="field-label">Extracted Clinical Symptoms</span>
+                <div id="handoff-symptoms" class="chip-list"></div>
+              </div>
+
+              <div class="handoff-field">
+                <span class="field-label">Red Flags Evaluated</span>
+                <ul id="handoff-red-flags" class="clean-list compact-list"></ul>
+              </div>
+
+              <div class="handoff-field">
+                <span class="field-label">Suggested Questions for the Doctor</span>
+                <ul id="handoff-questions" class="clean-list compact-list"></ul>
+              </div>
+
+              <div class="handoff-field quote-box">
+                <span class="field-label">Original Patient Voice Quote</span>
+                <p id="handoff-quote" class="patient-quote"></p>
+              </div>
+            </div>
+
+            <p id="medical-disclaimer" class="disclaimer-bar"></p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
