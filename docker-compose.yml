@@ -1,13 +1,6 @@
-
-
-
 services:
   healthfirst:
-    build:
-
-    LINK = healthfirst-sandy.vercel.app 
-
-
-    environment 
-      - APP_ENV=production
+    build: .
+    ports:
+      - "8000:8000"
     restart: unless-stopped
